@@ -1,0 +1,23 @@
+README.md
+  s_4b3dfd591b9fd4::t_c51dc7bf601271 46-47
+  s_4b3dfd591b9fd4::t_7e3f8d4377ccf7 44
+  s_4b3dfd591b9fd4::t_62d58709dfe272 39-40
+  s_4b3dfd591b9fd4::t_1108dfa4bbdd8c 85
+  s_4b3dfd591b9fd4::t_bea3963d0570df 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6+huawei.5",
+  "base_commit_sha": "365c2c93f274afe3334798b4a1cab838ee593061",
+  "prompts": {},
+  "sessions": {
+    "s_4b3dfd591b9fd4": {
+      "agent_id": {
+        "tool": "deepseek-harness",
+        "id": "026fd15e-0785-4572-ab08-95ed0f0ee508",
+        "model": "maas-deepseek-v4.1-flash-tencent-codeagent"
+      },
+      "human_author": "0-v-0 <kduice@qq.com>"
+    }
+  }
+}
