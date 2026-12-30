@@ -21,11 +21,13 @@ import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
-import type { ConnectionRpcHandler } from '@deepseek-ai/dsh-client-connection'
 import { createAssistantMessage } from '@deepseek-ai/dsh-llm'
 import type { ContentBlock, TokenUsage } from '@deepseek-ai/dsh-llm'
 import { SessionId, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import type { Session } from '@deepseek-ai/dsh-session'
+// Type-only: loads the augmentations that add `ctx.sessionData`, `sessions.prepare`,
+// and `Session.readonlyView` to the 0.3.x definitions.
+import type {} from '@deepseek-ai/dsh-session-data'
 import { ContextRecordStore } from './context.ts'
 import { DraftStore } from './store.ts'
 import { syntheticAssistantStream } from './stream.ts'
@@ -265,16 +267,27 @@ async function createRepairedSession(ctx: Context, payload: unknown): Promise<Se
     ? SessionId(header.id)
     : undefined
   const sessionId = SessionId(`session-repaired-${randomUUID()}`)
-  const session = ctx.sessions.create(sessionId, {
-    seed: repaired.events,
-    inheritedEventCount: SessionLogOffset(repaired.events.length),
-    meta: {
+  // 0.3.x removed `sessions.create`: data creation, store preparation, entry,
+  // and announcement are separate ownership steps now.
+  const data = await ctx.sessionData.create(
+    sessionId,
+    {
       ...(typeof header.cwd === 'string' ? { cwd: header.cwd } : {}),
       ...(sourceId === undefined ? {} : { parentSession: sourceId }),
       isSeeded: true,
       ...(typeof header.agentPreset === 'string' ? { agentPreset: header.agentPreset } : {}),
     },
-  })
+    { seed: repaired.events, inheritedEventCount: SessionLogOffset(repaired.events.length) },
+  )
+  let session: Session
+  try {
+    session = ctx.sessions.prepare(data, { mode: 'create' })
+  } catch (error) {
+    await data.close().catch(() => {})
+    throw error
+  }
+  ctx.sessions.enter(session)
+  ctx.sessions.announce(session)
   const flushed = await ctx.sessions.flush(session)
   return { sessionId, flushed, report: repaired.report }
 }
@@ -342,7 +355,7 @@ export function apply(ctx: Context): void {
   const store = new DraftStore(dataRoot)
   const records = new ContextRecordStore(dataRoot)
 
-  const handler: ConnectionRpcHandler = async (endpoint, payload) => {
+  const handler = async (endpoint: string, payload: unknown) => {
     try {
       const value = await dispatch(ctx, store, records, endpoint, payload)
       return { ok: true, value }

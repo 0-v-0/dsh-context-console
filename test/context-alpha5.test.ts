@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Session, SessionId } from '@deepseek-ai/dsh-session'
+import { createTestSession } from './support/detached-session.ts'
 import { createAssistantMessage } from '@deepseek-ai/dsh-llm'
 import { parseContext } from '../src/forge/context.ts'
 import { syntheticAssistantStream } from '../src/forge/stream.ts'
 
 test('parses a 0.1.5 Session Log V3 session and embedded assistant streams', () => {
-  const session = Session.create(SessionId('session-context-alpha5'))
+  const session = createTestSession('session-context-alpha5')
   session.append('turn/start', { turn: 1 })
   session.append('step/start', { turn: 1, step: 1 })
   session.append('assistant/attempt', {
