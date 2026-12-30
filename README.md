@@ -36,15 +36,15 @@ MCP / Tools 管理、缓存观察、消息锻造和 sessionlog 修复放进同�
 | 插件发布通道 | DSH 基线 | 兼容承诺 |
 |---|---|---|
 | npm `latest`（当前正式发布插件） | `dsh-v0.1.1-rc.2` | 已验证维护基线 |
-| npm `next` 候选（`0.1.1-alpha.5`） | `dsh-v0.1.5-alpha.1` | 适配 Session Log V3；通过构建、包测试与隔离真实 profile 门禁后发布 |
-| 后续 DSH 正式版 `0.1.2` | 尚未发布 | 发布并完成真实 profile 门禁后再声明兼容 |
+| npm `next` 候选（`0.1.1-alpha.5`） | `dsh-v0.4.0-rc.1`（`engines.dsh: >=0.4.0-rc.1 <0.5.0-0`） | 适配 Session Log V3；通过构建、包测试与隔离真实 profile 门禁后发布 |
+| DSH `0.5` 及以后 | 尚未验证 | 发布并完成真实 profile 门禁后再声明兼容 |
 
-开发版不会覆盖 npm `latest`。alpha.5 依赖按 `0.1.5-alpha.1` 精确锁定；继续使用
+开发版不会覆盖 npm `latest`。alpha.5 的 DSH 包按 `^0.4.0-rc.1` 声明（devDependencies 锁 `0.4.0-rc.1`）；继续使用
 `snapshotEvents()`、`SessionSeq` 和 `SessionLogOffset`，并验证 Session Log V3 的历史内容迁移与投影读取，
-不会混装 rc.2 或早期 alpha 运行时。
+不会混装 0.1.x 运行时。
 
-- Node.js：`^22.19.0 || >=24.0.0`
-- pnpm：`11.7.0`（建议始终通过 Corepack 调用）
+- Node.js：`^24.22.3 || >=26.13.1`
+- pnpm：`12.31.0`（建议始终通过 Corepack 调用）
 
 DSH 当前仍处于快速、破坏性演进阶段。本插件按上述发布通道声明兼容，不把开发版
 验证结果提前扩展到尚未发布的正式版。
@@ -82,7 +82,7 @@ corepack pnpm run verify
 安装本地检出版本：
 
 ```powershell
-corepack pnpm dsh plugin --profile web add D:/codeproject/dsh-context-console
+corepack pnpm dsh plugin --profile web add ./dsh-context-console
 ```
 
 ## 架构
